@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>环球走秀·角色分配</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#1f2330; --sub:#6b7280;
+    --primary:#5B5BD6; --primary2:#7C6CF0; --accent:#FF7A59;
+    --line:#e8e9f0; --ok:#2e9e6b; --shadow:0 12px 32px rgba(40,44,90,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(160deg,#eef0ff 0%,#f8f6ff 45%,#fff6f2 100%);
+    min-height:100vh;color:var(--ink);padding:32px 16px 64px;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  header{text-align:center;margin-bottom:28px}
+  .tag{display:inline-block;font-size:13px;color:var(--primary);background:#ecebff;
+    padding:6px 16px;border-radius:99px;font-weight:600;margin-bottom:14px}
+  h1{font-size:30px;letter-spacing:1px}
+  header p{color:var(--sub);margin-top:10px;font-size:14px}
+
+  .card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);
+    border:1px solid var(--line);overflow:hidden}
+  .stage{padding:40px 28px;text-align:center;position:relative}
+  .stats{display:flex;gap:10px;justify-content:center;margin-bottom:26px;flex-wrap:wrap}
+  .stat{background:#f4f4fb;border-radius:12px;padding:10px 18px;font-size:13px;color:var(--sub)}
+  .stat b{color:var(--ink);font-size:17px;margin-left:6px}
+
+  .photo-box{width:280px;height:280px;margin:0 auto 22px;border-radius:20px;
+    background:#fafaff;border:2px dashed #d9d9ee;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;position:relative}
+  .photo-box img{width:100%;height:100%;object-fit:contain}
+  .placeholder{color:#b9bbd0;text-align:center;line-height:1.9;font-size:15px}
+  .placeholder .big{font-size:52px;display:block;margin-bottom:6px}
+
+  .reveal-name{font-size:34px;font-weight:800;margin-bottom:6px;color:var(--primary)}
+  .reveal-cont{display:inline-block;font-size:13px;color:var(--accent);font-weight:700;
+    background:#fff0eb;padding:4px 14px;border-radius:99px}
+
+  .btn{border:none;cursor:pointer;font-family:inherit;font-weight:700;border-radius:14px;
+    padding:15px 34px;font-size:17px;transition:.18s;color:#fff}
+  .btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary2));
+    box-shadow:0 8px 20px rgba(91,91,214,.32)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(91,91,214,.42)}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+  .btn-ghost{background:#f0f0f8;color:var(--primary);box-shadow:none;padding:11px 22px;font-size:14px}
+
+  .rolling .photo-box{animation:shake .5s ease-in-out infinite alternate}
+  @keyframes shake{from{transform:rotate(-2deg) scale(.98)}to{transform:rotate(2deg) scale(1.02)}}
+  .rolling .reveal-name{opacity:.5}
+
+  .form{padding:30px 28px;border-top:1px solid var(--line);display:none}
+  .form.show{display:block;animation:fade .4s}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .form h2{font-size:18px;margin-bottom:6px}
+  .form .hint{color:var(--sub);font-size:13px;margin-bottom:20px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:7px;color:#444}
+  input,textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;
+    padding:12px 14px;font-size:15px;font-family:inherit;outline:none;transition:.15s;background:#fcfcff}
+  input:focus,textarea:focus{border-color:var(--primary);background:#fff}
+  textarea{resize:vertical;min-height:88px}
+  .full{grid-column:1/-1}
+  .actions{margin-top:24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+  .done{padding:44px 28px;text-align:center;display:none}
+  .done.show{display:block;animation:fade .4s}
+  .done .check{width:70px;height:70px;border-radius:50%;background:#e6f7ef;color:var(--ok);
+    font-size:36px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+
+  .mine{padding:26px 28px;display:none;border-top:1px solid var(--line)}
+  .mine.show{display:block}
+  .mine-inner{display:flex;gap:18px;align-items:center;text-align:left}
+  .mine-inner img{width:96px;height:96px;object-fit:contain;border-radius:14px;background:#fafaff}
+  .mine-inner h3{font-size:22px;color:var(--primary);margin-bottom:6px}
+  .mine-inner p{font-size:14px;color:var(--sub);line-height:1.7}
+
+  footer{text-align:center;margin-top:26px;font-size:13px}
+  footer a{color:var(--primary);text-decoration:none}
+  .err{color:#d64545;font-size:14px;margin-top:12px;min-height:18px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}.photo-box{width:230px;height:230px}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tag">🌍 环球走秀·角色分配</div>
+    <h1>环球走秀 · 抽取你的角色</h1>
+    <p>点击抽签，揭晓属于你的角色，并填写服装尺寸信息</p>
+  </header>
+
+  <div class="card">
+    <div class="stage" id="stage">
+      <div class="stats">
+        <div class="stat">剩余签位<b id="s-left">--</b></div>
+        <div class="stat">已抽取<b id="s-drawn">--</b></div>
+        <div class="stat">已填资料<b id="s-submitted">--</b></div>
+      </div>
+      <div class="photo-box" id="photo-box">
+        <div class="placeholder"><span class="big">✨</span>点击下方按钮<br>抽取你的角色</div>
+      </div>
+      <div class="reveal-name" id="reveal-name" style="min-height:42px"></div>
+      <span class="reveal-cont" id="reveal-cont" style="display:none"></span>
+      <div style="margin-top:24px">
+        <button class="btn btn-primary" id="draw-btn" onclick="doDraw()">🎲 开始抽签</button>
+        <div class="err" id="stage-err"></div>
+      </div>
+    </div>
+
+    <div class="mine" id="mine">
+      <div class="mine-inner">
+        <img id="mine-img" alt="">
+        <div>
+          <h3 id="mine-name"></h3>
+          <p id="mine-detail"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="form" id="form">
+      <h2>填写服装定制信息</h2>
+      <div class="hint">用于订做服装，请如实填写；备注可写特殊需求</div>
+      <div class="grid">
+        <div><label>真实姓名 <span style="color:#e05a4a">*</span></label><input id="f-name" placeholder="请填写真实姓名" maxlength="40"></div>
+        <div></div>
+        <div><label>身高（cm）</label><input id="f-height" type="number" min="100" max="230" placeholder="例如 175"></div>
+        <div><label>体重（kg）</label><input id="f-weight" type="number" min="30" max="200" step="0.1" placeholder="例如 65"></div>
+        <div class="full"><label>备注</label><textarea id="f-note" placeholder="如：需要加大码、对服装材质过敏、想反串等" maxlength="500"></textarea></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="submitForm()">提交信息</button>
+        <button class="btn btn-ghost" onclick="location.reload()">重新抽签</button>
+      </div>
+      <div class="err" id="form-err"></div>
+    </div>
+
+    <div class="done" id="done">
+      <div class="check">✓</div>
+      <h2 style="font-size:22px;margin-bottom:8px">提交成功！</h2>
+      <p style="color:var(--sub);font-size:14px;line-height:1.8">你的角色和服装信息已保存<br>请记住上面的角色，准备排练吧 🎉</p>
+      <div style="margin-top:22px"><button class="btn btn-ghost" onclick="location.reload()">查看我的角色</button></div>
+    </div>
+  </div>
+
+  <footer id="footer" style="display:none"><a href="/admin" target="_blank">📋 查看全员汇总表（仅本机）</a></footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let token = new URLSearchParams(location.search).get('token');
+let myRole = null;
+
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  return r.json();
+}
+
+async function loadState(){
+  try{
+    const s = await api('/api/state' + (token ? '?token='+token : ''));
+    $('s-left').textContent = s.remainingSlots;
+    $('s-drawn').textContent = s.drawnCount;
+    $('s-submitted').textContent = s.submittedCount;
+    if(s.mine){
+      myRole = s.mine.role_id;
+      const roles = (await api('/api/roles')).roles;
+      const role = roles.find(r=>r.id===myRole);
+      showRole(role, false);
+      $('mine').classList.add('show');
+      $('mine-img').src = '/images/'+role.image;
+      $('mine-name').textContent = role.name;
+      $('mine-detail').textContent = '所属大洲：'+role.continent;
+      if(s.submitted){
+        $('form').classList.remove('show');
+        $('done').classList.add('show');
+      }else{
+        $('form').classList.add('show');
+      }
+      $('draw-btn').style.display = 'none';
+    }
+    if(s.remainingSlots===0 && !s.mine){
+      $('draw-btn').disabled = true;
+      $('draw-btn').textContent = '角色已抽完';
+    }
+  }catch(e){ $('stage-err').textContent='加载失败：'+e.message; }
+}
+
+function showRole(role, rolling){
+  $('photo-box').innerHTML = '<img src="/images/'+role.image+'" alt="'+role.name+'">';
+  $('reveal-name').textContent = role.name;
+  $('reveal-cont').textContent = role.continent + (role.slots>1 ? ' · 需 '+role.slots+' 人' : '');
+  $('reveal-cont').style.display = 'inline-block';
+}
+
+async function doDraw(){
+  const btn = $('draw-btn');
+  btn.disabled = true; btn.textContent = '抽取中…';
+  $('stage').classList.add('rolling');
+  $('stage-err').textContent='';
+  try{
+    // 制造揭晓 suspense
+    const [res] = await Promise.all([
+      api('/api/draw', {method:'POST'}),
+      new Promise(r=>setTimeout(r,1100))
+    ]);
+    if(!res.ok) throw new Error(res.error==='no_roles_left'?'角色已被抽完，请联系组织者':'抽签失败');
+    token = res.token;
+    history.replaceState(null,'','?token='+token);
+    showRole(res.role, false);
+    $('stage').classList.remove('rolling');
+    $('mine').classList.add('show');
+    $('mine-img').src = '/images/'+res.role.image;
+    $('mine-name').textContent = res.role.name;
+    $('mine-detail').textContent = '所属大洲：'+res.role.continent;
+    $('form').classList.add('show');
+    btn.style.display='none';
+    $('s-left').textContent = parseInt($('s-left').textContent)-1;
+    $('s-drawn').textContent = parseInt($('s-drawn').textContent)+1;
+  }catch(e){
+    $('stage').classList.remove('rolling');
+    $('stage-err').textContent = e.message;
+    btn.disabled=false; btn.textContent='🎲 重新抽签';
+  }
+}
+
+async function submitForm(){
+  const err = $('form-err'); err.textContent='';
+  const name = $('f-name').value.trim();
+  const height = $('f-height').value.trim();
+  const weight = $('f-weight').value.trim();
+  if(!name){ err.textContent='请填写真实姓名'; return; }
+  if(!height || !weight){ err.textContent='请填写身高和体重'; return; }
+  try{
+    const res = await api('/api/submit', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({token, name:name, height:Number(height), weight:Number(weight), note:$('f-note').value})});
+    if(!res.ok) throw new Error('提交失败');
+    $('form').classList.remove('show');
+    $('done').classList.add('show');
+    $('s-submitted').textContent = parseInt($('s-submitted').textContent)+1;
+    window.scrollTo({top:0,behavior:'smooth'});
+  }catch(e){ err.textContent=e.message; }
+}
+
+async function checkLocal(){
+  try{
+    const r = await api('/api/is-local');
+    if(r.local) $('footer').style.display='block';
+  }catch(e){}
+}
+checkLocal();
+loadState();
+</script>
+</body>
+</html>

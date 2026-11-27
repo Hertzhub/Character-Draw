@@ -1,0 +1,308 @@
+[
+ {
+  "id": 1,
+  "name": "功夫熊猫",
+  "rawName": "功夫熊猫",
+  "continent": "亚洲",
+  "slots": 1,
+  "image": "role_01.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 2,
+  "name": "泰国人妖",
+  "rawName": "泰国人妖",
+  "continent": "亚洲",
+  "slots": 1,
+  "image": "role_02.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 3,
+  "name": "老挝传统服饰",
+  "rawName": "老挝传统服饰",
+  "continent": "亚洲",
+  "slots": 1,
+  "image": "role_03.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 4,
+  "name": "韩国女团",
+  "rawName": "韩国女团*3",
+  "continent": "亚洲",
+  "slots": 3,
+  "image": "role_04.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 5,
+  "name": "印尼巨蜥",
+  "rawName": "印尼巨蜥",
+  "continent": "亚洲",
+  "slots": 1,
+  "image": "role_05.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 6,
+  "name": "马来貘",
+  "rawName": "马来貘",
+  "continent": "亚洲",
+  "slots": 1,
+  "image": "role_06.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 7,
+  "name": "美国牛仔",
+  "rawName": "美国牛仔",
+  "continent": "北美洲",
+  "slots": 1,
+  "image": "role_07.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 8,
+  "name": "自由女神",
+  "rawName": "自由女神",
+  "continent": "北美洲",
+  "slots": 1,
+  "image": "role_08.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 9,
+  "name": "美国队长",
+  "rawName": "美国队长",
+  "continent": "北美洲",
+  "slots": 1,
+  "image": "role_09.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 10,
+  "name": "墨西哥亡灵",
+  "rawName": "墨西哥亡灵*2",
+  "continent": "北美洲",
+  "slots": 2,
+  "image": "role_10.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 11,
+  "name": "棒球运动员",
+  "rawName": "棒球运动员",
+  "continent": "北美洲",
+  "slots": 1,
+  "image": "role_11.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 12,
+  "name": "桑巴舞",
+  "rawName": "桑巴舞",
+  "continent": "南美洲",
+  "slots": 1,
+  "image": "role_12.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 13,
+  "name": "探戈舞",
+  "rawName": "探戈舞*2",
+  "continent": "南美洲",
+  "slots": 2,
+  "image": "role_13.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 14,
+  "name": "足球先生",
+  "rawName": "足球先生*2",
+  "continent": "南美洲",
+  "slots": 2,
+  "image": "role_14.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 15,
+  "name": "牛油果",
+  "rawName": "牛油果",
+  "continent": "南美洲",
+  "slots": 1,
+  "image": "role_15.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 16,
+  "name": "仙人掌",
+  "rawName": "仙人掌",
+  "continent": "南美洲",
+  "slots": 1,
+  "image": "role_16.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 17,
+  "name": "毛利勇士",
+  "rawName": "毛利勇士",
+  "continent": "大洋洲",
+  "slots": 1,
+  "image": "role_17.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 18,
+  "name": "草裙舞",
+  "rawName": "草裙舞",
+  "continent": "大洋洲",
+  "slots": 1,
+  "image": "role_18.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 19,
+  "name": "部落酋长",
+  "rawName": "部落酋长",
+  "continent": "非洲",
+  "slots": 1,
+  "image": "role_19.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 20,
+  "name": "非洲鼓手",
+  "rawName": "非洲鼓手*2",
+  "continent": "非洲",
+  "slots": 2,
+  "image": "role_20.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 21,
+  "name": "埃及法老（待定）",
+  "rawName": "埃及法老（待定）",
+  "continent": "非洲",
+  "slots": 1,
+  "image": "role_21.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 22,
+  "name": "长颈鹿",
+  "rawName": "长颈鹿",
+  "continent": "非洲",
+  "slots": 1,
+  "image": "role_22.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 23,
+  "name": "狮子",
+  "rawName": "狮子",
+  "continent": "非洲",
+  "slots": 1,
+  "image": "role_23.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 24,
+  "name": "英国卫兵",
+  "rawName": "英国卫兵",
+  "continent": "欧洲",
+  "slots": 1,
+  "image": "role_24.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 25,
+  "name": "西班牙斗牛",
+  "rawName": "西班牙斗牛*2",
+  "continent": "欧洲",
+  "slots": 2,
+  "image": "role_25.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 26,
+  "name": "蒙娜丽莎",
+  "rawName": "蒙娜丽莎",
+  "continent": "欧洲",
+  "slots": 1,
+  "image": "role_26.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 27,
+  "name": "俄罗斯套娃",
+  "rawName": "俄罗斯套娃*3",
+  "continent": "欧洲",
+  "slots": 3,
+  "image": "role_27.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 28,
+  "name": "俄罗斯芭蕾舞",
+  "rawName": "俄罗斯芭蕾舞",
+  "continent": "欧洲",
+  "slots": 1,
+  "image": "role_28.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 29,
+  "name": "斯巴达勇士",
+  "rawName": "斯巴达勇士",
+  "continent": "欧洲",
+  "slots": 1,
+  "image": "role_29.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 30,
+  "name": "南极企鹅",
+  "rawName": "南极企鹅*2",
+  "continent": "极地",
+  "slots": 2,
+  "image": "role_30.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 31,
+  "name": "北极熊",
+  "rawName": "北极熊",
+  "continent": "极地",
+  "slots": 1,
+  "image": "role_31.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 32,
+  "name": "北极狐",
+  "rawName": "北极狐",
+  "continent": "极地",
+  "slots": 1,
+  "image": "role_32.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 33,
+  "name": "宇宙飞船",
+  "rawName": "宇宙飞船",
+  "continent": "太空",
+  "slots": 1,
+  "image": "role_33.jpg",
+  "source": "illustration"
+ },
+ {
+  "id": 34,
+  "name": "宇航员",
+  "rawName": "宇航员",
+  "continent": "太空",
+  "slots": 1,
+  "image": "role_34.jpg",
+  "source": "illustration"
+ }
+]

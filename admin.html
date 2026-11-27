@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>环球走秀·角色分配 — 全员汇总</title>
+<style>
+  :root{--primary:#5B5BD6;--ink:#1f2330;--sub:#6b7280;--line:#e8e9f0;--ok:#2e9e6b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:#f6f7fb;color:var(--ink);padding:32px 20px 64px}
+  .wrap{max-width:1100px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;margin-bottom:24px}
+  h1{font-size:26px}
+  header p{color:var(--sub);font-size:13px;margin-top:6px}
+  .stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 22px;min-width:130px}
+  .stat span{display:block;font-size:12px;color:var(--sub);margin-bottom:6px}
+  .stat b{font-size:24px;color:var(--primary)}
+  .bar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:18px;
+    display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  button{border:none;cursor:pointer;font-family:inherit;font-weight:700;border-radius:10px;padding:11px 20px;font-size:14px;color:#fff;
+    background:linear-gradient(135deg,var(--primary),#7C6CF0)}
+  button.ghost{background:#f0f0f8;color:var(--primary)}
+  button.gray{background:#fdecec;color:#c94a4a}
+  .table-wrap{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:auto;box-shadow:0 8px 24px rgba(40,44,90,.06)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{background:#fafaff;color:var(--sub);font-size:12px;font-weight:700;position:sticky;top:0}
+  tr:last-child td{border-bottom:none}
+  td.note{white-space:normal;min-width:200px;max-width:320px;color:var(--sub)}
+  .continent{display:inline-block;font-size:12px;color:#FF7A59;background:#fff0eb;padding:3px 10px;border-radius:99px}
+  .empty{padding:60px;text-align:center;color:var(--sub)}
+  a{color:var(--primary);text-decoration:none;font-size:13px}
+  .msg{color:#c94a4a;font-size:13px;margin-left:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>🌍 环球走秀·角色分配 — 全员汇总</h1><p>实时汇总所有人的抽签角色与服装定制信息</p></div>
+    <a href="/">← 返回抽签页</a>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><span>已填资料人数</span><b id="st-sub">0</b></div>
+    <div class="stat"><span>已抽取人数</span><b id="st-draw">0</b></div>
+    <div class="stat"><span>角色总数</span><b id="st-role">0</b></div>
+    <div class="stat"><span>签位总数</span><b id="st-slot">0</b></div>
+  </div>
+
+  <div class="bar">
+    <button onclick="load()">🔄 刷新</button>
+    <button onclick="exportCSV()">⬇️ 导出 CSV（可用 Excel 打开）</button>
+    <button class="gray" onclick="resetAll()">清空全部数据</button>
+    <span class="msg" id="msg"></span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>真实姓名</th><th>角色</th><th>大洲</th><th>身高(cm)</th><th>体重(kg)</th><th>备注</th><th>提交时间</th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+let rows = [];
+const $ = id => document.getElementById(id);
+async function load(){
+  const d = await (await fetch('/api/admin')).json();
+  rows = d.rows;
+  $('st-sub').textContent = rows.length;
+  $('st-draw').textContent = d.drawn;
+  $('st-role').textContent = d.roles.length;
+  $('st-slot').textContent = d.roles.reduce((s,r)=>s+r.slots,0);
+  const tb = $('tbody');
+  if(!rows.length){ tb.innerHTML='<tr><td colspan="8" class="empty">还没有人提交资料</td></tr>'; return; }
+  tb.innerHTML = rows.map((r,i)=>`<tr>
+    <td>${i+1}</td><td>${esc(r.name)||'<span style="color:#bbb">未填写</span>'}</td>
+    <td><b>${esc(r.role)}</b></td><td><span class="continent">${esc(r.continent)}</span></td>
+    <td>${r.height??'-'}</td><td>${r.weight??'-'}</td>
+    <td class="note">${esc(r.note)||'-'}</td>
+    <td>${new Date(r.ts*1000).toLocaleString('zh-CN')}</td></tr>`).join('');
+}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function exportCSV(){
+  if(!rows.length){ $('msg').textContent='暂无数据可导出'; return; }
+  const head=['真实姓名','角色','大洲','身高(cm)','体重(kg)','备注','提交时间'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const lines=[head.map(q).join(',')].concat(rows.map(r=>[
+    r.name,r.role,r.continent,r.height,r.weight,r.note,new Date(r.ts*1000).toLocaleString('zh-CN')
+  ].map(q).join(',')));
+  const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='走秀角色身高体重汇总.csv';a.click();URL.revokeObjectURL(a.href);
+}
+async function resetAll(){
+  if(!confirm('确定清空所有抽签和资料数据？此操作不可撤销！')) return;
+  await fetch('/api/reset',{method:'POST'});
+  $('msg').textContent='已清空'; load();
+}
+load();
+</script>
+</body>
+</html>
