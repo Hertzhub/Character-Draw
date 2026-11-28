@@ -146,7 +146,7 @@
     </div>
   </div>
 
-  <footer id="footer" style="display:none"><a href="/admin" target="_blank">📋 查看全员汇总表（仅本机）</a></footer>
+  <footer><a href="/admin" target="_blank">📋 查看全员汇总表（需口令）</a></footer>
 </div>
 
 <script>
@@ -245,13 +245,6 @@ async function submitForm(){
   }catch(e){ err.textContent=e.message; }
 }
 
-async function checkLocal(){
-  try{
-    const r = await api('/api/is-local');
-    if(r.local) $('footer').style.display='block';
-  }catch(e){}
-}
-checkLocal();
 loadState();
 </script>
 </body>

@@ -1,6 +1,12 @@
 # -*- coding: utf-8 -*-
-"""年会走秀角色抽签 —— 单端口服务端，数据落本地 JSON，多人访问同一服务共享数据。"""
-import json, os, random, threading, uuid, webbrowser
+"""环球走秀·角色分配 —— 单端口服务端，数据落本地 JSON，多人访问同一服务共享数据。
+
+部署到 Python 托管平台（Render / PythonAnywhere 等）时：
+  - 平台通过环境变量 PORT 注入端口，程序已监听 0.0.0.0
+  - 设置环境变量 ADMIN_PASSWORD 作为汇总页口令（强烈建议修改默认值）
+  - 若平台文件系统不持久，数据会在重启后清空；请选带持久磁盘的方案或挂载卷
+"""
+import json, os, random, threading, uuid, time, hmac, hashlib
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
@@ -9,6 +15,22 @@ DATA = os.path.join(ROOT, 'data.json')
 LOCK = threading.Lock()
 ROLES = json.load(open(os.path.join(ROOT, 'roles.json'), encoding='utf-8'))
 ROLE_BY_ID = {r['id']: r for r in ROLES}
+
+# 汇总页口令优先级：环境变量 > 本地 admin_password.txt > 默认值
+# 部署到公网前，请务必通过环境变量或 admin_password.txt 设置自己的口令
+ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD')
+if not ADMIN_PASSWORD:
+    pw_file = os.path.join(ROOT, 'admin_password.txt')
+    if os.path.exists(pw_file):
+        try:
+            with open(pw_file, encoding='utf-8') as f:
+                ADMIN_PASSWORD = f.read().strip()
+        except Exception:
+            ADMIN_PASSWORD = ''
+ADMIN_PASSWORD = ADMIN_PASSWORD or 'show2026'
+# 口令校验用的会话令牌（进程内有效，重启后需重新输入口令）
+SESSION_SECRET = uuid.uuid4().hex
+VALID_SESSIONS = set()
 
 
 def load_data():
@@ -43,17 +65,30 @@ def remaining_roles(d):
     return out
 
 
+def make_session():
+    token = uuid.uuid4().hex
+    VALID_SESSIONS.add(token)
+    return token
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    def _is_local(self):
-        ip = self.client_address[0] if self.client_address else ''
-        return ip in ('127.0.0.1', '::1', 'localhost')
+    def _session(self, u):
+        """从 query 或 header 取会话令牌"""
+        qs = parse_qs(u.query)
+        tok = qs.get('session', [None])[0]
+        if not tok:
+            tok = self.headers.get('X-Session')
+        return tok
 
-    def _deny(self):
+    def _authed(self, u):
+        return self._session(u) in VALID_SESSIONS
+
+    def _deny(self, msg='Forbidden'):
         self.send_response(403)
-        body = 'Forbidden: 汇总表仅允许本机访问'.encode('utf-8')
+        body = msg.encode('utf-8')
         self.send_header('Content-Type', 'text/plain; charset=utf-8')
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
@@ -87,11 +122,8 @@ class Handler(BaseHTTPRequestHandler):
         if p in ('/', '/index.html'):
             self._file(os.path.join(ROOT, 'index.html'), 'text/html; charset=utf-8')
         elif p == '/admin':
-            if not self._is_local():
-                self._deny(); return
+            # 汇总页开放给所有人，页面内用口令验证
             self._file(os.path.join(ROOT, 'admin.html'), 'text/html; charset=utf-8')
-        elif p == '/api/is-local':
-            self._json({'local': self._is_local()})
         elif p == '/api/roles':
             self._json({'roles': ROLES})
         elif p == '/api/state':
@@ -111,8 +143,9 @@ class Handler(BaseHTTPRequestHandler):
                 'submitted': submitted,
             })
         elif p == '/api/admin':
-            if not self._is_local():
-                self._deny(); return
+            if not self._authed(u):
+                self._json({'ok': False, 'error': 'unauthorized'}, 401)
+                return
             with LOCK:
                 d = load_data()
             rows = []
@@ -120,7 +153,7 @@ class Handler(BaseHTTPRequestHandler):
                 draw = next((x for x in d['draws'] if x['token'] == s['token']), {})
                 role = ROLE_BY_ID.get(draw.get('role_id'), {})
                 rows.append({**s, 'role': role.get('name', ''), 'continent': role.get('continent', '')})
-            self._json({'rows': rows, 'drawn': len(d['draws']), 'roles': ROLES})
+            self._json({'ok': True, 'rows': rows, 'drawn': len(d['draws']), 'roles': ROLES})
         elif p.startswith('/images/'):
             name = os.path.basename(p)
             if name and '..' not in name:
@@ -141,6 +174,15 @@ class Handler(BaseHTTPRequestHandler):
             self._json({'ok': False, 'error': 'invalid json'}, 400)
             return
 
+        if p == '/api/auth':
+            # 口令验证，成功返回会话令牌
+            pwd = str(body.get('password', ''))
+            if hmac.compare_digest(pwd, ADMIN_PASSWORD):
+                self._json({'ok': True, 'session': make_session()})
+            else:
+                self._json({'ok': False, 'error': 'wrong_password'})
+            return
+
         if p == '/api/draw':
             with LOCK:
                 d = load_data()
@@ -148,13 +190,12 @@ class Handler(BaseHTTPRequestHandler):
                 if not rem:
                     self._json({'ok': False, 'error': 'no_roles_left'})
                     return
-                # 按剩余签数加权随机，保证每个角色slot机会均等
                 pool = []
                 for r in rem:
                     pool.extend([r['id']] * r['remaining'])
                 rid = random.choice(pool)
                 token = uuid.uuid4().hex
-                d['draws'].append({'token': token, 'role_id': rid, 'ts': __import__('time').time()})
+                d['draws'].append({'token': token, 'role_id': rid, 'ts': time.time()})
                 save_data(d)
             role = ROLE_BY_ID[rid]
             self._json({'ok': True, 'token': token, 'role': role})
@@ -174,14 +215,15 @@ class Handler(BaseHTTPRequestHandler):
                     'height': body.get('height'),
                     'weight': body.get('weight'),
                     'note': str(body.get('note', '')).strip()[:500],
-                    'ts': __import__('time').time(),
+                    'ts': time.time(),
                 })
                 save_data(d)
             self._json({'ok': True})
 
         elif p == '/api/reset':
-            if not self._is_local():
-                self._deny(); return
+            if not self._authed(u):
+                self._json({'ok': False, 'error': 'unauthorized'}, 401)
+                return
             with LOCK:
                 save_data({'draws': [], 'submissions': []})
             self._json({'ok': True})
@@ -193,5 +235,5 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 8765))
     srv = ThreadingHTTPServer(('0.0.0.0', port), Handler)
-    print(f'抽签服务已启动: http://localhost:{port}')
+    print(f'抽签服务已启动: http://0.0.0.0:{port}')
     srv.serve_forever()

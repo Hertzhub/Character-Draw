@@ -1,0 +1,4 @@
+# 汇总页口令，本地文件不入库
+admin_password.txt
+*.tmp
+__pycache__/
