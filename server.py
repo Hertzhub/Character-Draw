@@ -11,7 +11,10 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(ROOT, 'data.json')
+# 数据目录可通过 DATA_DIR 指向持久化磁盘；未设置时放在项目目录
+DATA_DIR = os.environ.get('DATA_DIR') or ROOT
+os.makedirs(DATA_DIR, exist_ok=True)
+DATA = os.path.join(DATA_DIR, 'data.json')
 LOCK = threading.Lock()
 ROLES = json.load(open(os.path.join(ROOT, 'roles.json'), encoding='utf-8'))
 ROLE_BY_ID = {r['id']: r for r in ROLES}

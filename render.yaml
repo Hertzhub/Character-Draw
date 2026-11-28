@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: character-draw
+    runtime: python3
+    plan: free
+    buildCommand: ""
+    startCommand: python3 server.py
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATA_DIR
+        value: /data
+    disk:
+      name: character-draw-data
+      mountPath: /data
+      sizeGB: 1
